@@ -138,3 +138,8 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+# Local forklift checkpoints, recordings and experiment reports
+/output/
+/outputs/
+/agn_ckps/
+/ACT_FORKLIFT_EXPERIMENT_SUMMARY.md
