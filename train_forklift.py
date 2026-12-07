@@ -17,9 +17,7 @@ PROJECT_ROOT = Path(__file__).parent
 sys.path.insert(0, str(PROJECT_ROOT / "detr"))
 sys.path.insert(0, str(PROJECT_ROOT / "rolling_cache"))
 
-import detr.models.backbone as backbone_module
-from detr.models.backbone import build_backbone
-from detr.models.detr_vae import build_transformer
+from forklift_model import ForkliftACT
 from forklift_cache import (
     ForkliftSampleSource,
     create_sample_cache,
@@ -34,36 +32,6 @@ CACHE_ROOT = Path("/mnt/data/usr/yuanyh/cache/act_forklift_decoded")
 OUTPUT_ROOT = Path(__file__).parent / "outputs" / "act_forklift"
 HORIZON = 16
 OUTPUT_DIM = 7
-
-
-class ForkliftACT(nn.Module):
-    def __init__(self, hidden_dim=256, dim_feedforward=2048):
-        super().__init__()
-        args = SimpleNamespace(
-            hidden_dim=hidden_dim, lr_backbone=1e-5, masks=False,
-            dilation=False, position_embedding="sine", backbone="resnet18",
-            enc_layers=4, dec_layers=7, nheads=8,
-            dim_feedforward=dim_feedforward, dropout=0.1, pre_norm=False,
-        )
-        backbone_module.is_main_process = lambda: False
-        self.backbone = build_backbone(args)
-        self.input_proj = nn.Conv2d(self.backbone.num_channels, hidden_dim, 1)
-        self.transformer = build_transformer(args)
-        self.query_embed = nn.Embedding(HORIZON, hidden_dim)
-        self.context = nn.Parameter(torch.zeros(2, hidden_dim))
-        self.context_pos = nn.Embedding(2, hidden_dim)
-        self.action_head = nn.Linear(hidden_dim, OUTPUT_DIM)
-
-    def forward(self, image):
-        features, positions = self.backbone(image)
-        source = self.input_proj(features[0])
-        context = self.context.unsqueeze(0).expand(image.shape[0], -1, -1)
-        latent, proprio = context.unbind(1)
-        hidden = self.transformer(
-            source, None, self.query_embed.weight, positions[0], latent,
-            proprio, self.context_pos.weight,
-        )[0]
-        return self.action_head(hidden)
 
 
 def create_data_loader(args, source, target_mean, target_std):
