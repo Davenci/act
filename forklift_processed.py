@@ -46,7 +46,7 @@ def video_frames(path):
 
 
 def cache_rows(source, dest):
-    table = pq.read_table(source, columns=row_keys)
+    table = pq.read_table(source, columns=list(row_keys))
     schema = [('index', '<i8'), ('episode_index', '<i8'), ('frame_index', '<i8'),
               ('fork_joint_state', '<f4', (3,)), ('robot_pose_in_current', '<f4', (16, 4)),
               ('fork_joint_trajectory', '<f4', (16, 3))]
