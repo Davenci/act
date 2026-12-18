@@ -4,7 +4,7 @@
 
 ## 当前代码和权重
 
-当前同步的 ACT 代码包括 `train_forklift.py`、`forklift_cache.py`、`forklift_mlflow.py`、`detr/`、`rolling_cache/` 和 `model_eval/`。训练期间 `latest.pt` 持续更新；本次成功下载到 4080 的最新快照为：
+当前同步的 ACT 代码包括 train_forklift.py、forklift_cache.py、forklift_mlflow.py 和 detr/。滚动缓存组件由训练环境提供，不作为本仓库文件提交。
 
 ```text
 /home/yyh/project/act/output/act_forklift_step1000000.pt
