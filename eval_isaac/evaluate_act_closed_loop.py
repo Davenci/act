@@ -216,7 +216,8 @@ def format_summary(records, requested):
 
 def main():
     args = parse_args()
-    from infer_from_sim import infer, load_model
+    from eval_isaac.infer_from_sim import infer
+    from eval_Aerna.inference import load_model
 
     bundle, checkpoint_step = load_model(args.checkpoint, args.device)
     context = zmq.Context()
@@ -237,7 +238,7 @@ def main():
         _, robot_model, _ = send_request(socket, request_id, {"cmd": "get_robot_model"})
         recording = None
         if args.record_dir:
-            from act_eval_recording import EvalRecording
+            from eval_isaac.act_eval_recording import EvalRecording
             recording = EvalRecording(args.record_dir)
         session = EvaluatorSession(
             socket, bundle, infer, robot_model, args.max_steps, recording

@@ -1,5 +1,19 @@
 # ACT: Action Chunking with Transformers
 
+## 叉车实验入口
+
+4080 主机工作目录：`/home/yyh/project/act`。当前近箱放货使用 [Arena–ACT 双端评估](eval_Aerna/README.md)，目录拼写为 `eval_Aerna`。模型服务与仿真客户端各用一个终端。
+
+| 用途 | 入口 |
+| --- | --- |
+| Arena 近箱放货 | [模型服务](eval_Aerna/server.py) · [仿真客户端](eval_Aerna/client.py) · [实验配置](eval_Aerna/experiment.json) |
+| 旧版 IsaacLab 批量仿真 | [eval_isaac](eval_isaac/README.md)，旧 100 万步权重和独立仿真服务 |
+| 训练与缓存准备 | [scripts/train](scripts/train/README.md)，提交脚本和缓存构建工具 |
+| 模型和训练入口 | `forklift_model.py`、`train_forklift.py`、`train_forklift_depth.py`；保留现有分布式入口和数据模块路径 |
+| 旧实验资料 | [深度实验 C](ACT_DEPTH_C.md) · [100 万步模型交接](ACT_FORKLIFT_HANDOVER.md) |
+
+根目录的 `imitate_episodes.py`、`record_sim_episodes.py` 和 `visualize_episodes.py` 等是上游双臂示例，以下为原项目说明。
+
 ### *New*: [ACT tuning tips](https://docs.google.com/document/d/1FVIZfoALXg_ZkYKaYVh-qOlaXveq5CtvJHXkY25eYhs/edit?usp=sharing)
 TL;DR: if your ACT policy is jerky or pauses in the middle of an episode, just train for longer! Success rate and smoothness can improve way after loss plateaus.
 

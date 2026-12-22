@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import json
 import sys
-import types
 from pathlib import Path
 
 import numpy as np
@@ -14,49 +12,10 @@ import torch
 import zmq
 from PIL import Image
 
-
-DEFAULT_CHECKPOINT = Path(__file__).parent / "output/act_forklift_step1000000.pt"
-
-
-@dataclass(frozen=True)
-class ModelBundle:
-    model: torch.nn.Module
-    target_mean: np.ndarray
-    target_std: np.ndarray
-    device: torch.device
+from eval_Aerna.inference import ModelBundle, load_model
 
 
-def load_model(checkpoint_path: Path, device: torch.device):
-    """Load ACT while avoiding training-only dataset dependencies."""
-    for module_name, names in {
-        "forklift_cache": (
-            "ForkliftSampleSource",
-            "create_sample_cache",
-            "pass_sample_through",
-            "tensorize_sample",
-        ),
-        "forklift_mlflow": ("finish_tracking", "log_training_metrics", "start_tracking"),
-        "rolling_cache": ("RollingShardedDataset",),
-    }.items():
-        module = types.ModuleType(module_name)
-        for name in names:
-            setattr(module, name, object())
-        sys.modules[module_name] = module
-    sys.path.insert(0, str(Path(__file__).parent / "detr"))
-    from train_forklift import ForkliftACT
-
-    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-    if checkpoint["horizon"] != 16 or checkpoint["output_dim"] != 7:
-        raise ValueError("ACT checkpoint must have horizon=16 and output_dim=7")
-    model = ForkliftACT().to(device)
-    model.load_state_dict(checkpoint["model"], strict=True)
-    model.eval()
-    mean = np.asarray(checkpoint["target_mean"], dtype=np.float32)
-    std = np.asarray(checkpoint["target_std"], dtype=np.float32)
-    if mean.shape != (7,) or std.shape != (7,) or not np.isfinite(std).all():
-        raise ValueError("checkpoint target statistics must each contain 7 finite values")
-    bundle = ModelBundle(model, mean, std, device)
-    return bundle, int(checkpoint["steps"])
+default_checkpoint = Path(__file__).resolve().parents[1] / 'output/act_forklift_step1000000.pt'
 
 
 def request(socket, request_id: int, payload: dict):
@@ -142,7 +101,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=12355)
-    parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
+    parser.add_argument("--checkpoint", type=Path, default=default_checkpoint)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--steps", type=int, default=1)
     parser.add_argument("--timeout-ms", type=int, default=20000)
@@ -155,7 +114,7 @@ def parse_args():
 def main():
     # Closed-loop evaluation owns the REQ socket for the full episode.
     if "--closed-loop" in sys.argv[1:]:
-        from evaluate_act_closed_loop import main as evaluate
+        from eval_isaac.evaluate_act_closed_loop import main as evaluate
         evaluate()
         return
     # Preserve the original prediction preview for existing callers.

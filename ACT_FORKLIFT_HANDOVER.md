@@ -47,7 +47,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path.cwd() / "detr"))
-from train_forklift import ForkliftACT
+from forklift_model import ForkliftACT
 
 checkpoint_path = Path("output/act_forklift_step1000000.pt")
 checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)

@@ -1,7 +1,4 @@
 import argparse
-from pathlib import Path
-
-from forklift_cache import ForkliftSampleSource, create_sample_cache
 
 
 def parse_args():
@@ -24,7 +21,11 @@ def parse_args():
 
 
 def main():
+    # Parse the command before loading training-only cache dependencies.
     args = parse_args()
+    from forklift_cache import ForkliftSampleSource, create_sample_cache
+
+    # Build the decoded cache from the configured split.
     source = ForkliftSampleSource(args.data, args.episodes, args.image_size)
     cache_args = argparse.Namespace(
         data=args.data,

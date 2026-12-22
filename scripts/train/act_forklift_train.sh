@@ -2,7 +2,7 @@
 # ACT forklift training launcher for the configured 4080 PAI submission host.
 set -euo pipefail
 
-repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 data_root="/mnt/data/EIC01/agn/public_data/issac_sim/26-11-26/origin/train"
 cache_root="/mnt/data/usr/yuanyh/cache/act_forklift_decoded"
 label=""

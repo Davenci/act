@@ -1,4 +1,6 @@
-# ACT 闭环仿真评估
+# IsaacLab 批量仿真评估（旧版 100 万步模型）
+
+本目录对接 IsaacLab 批量服务。当前 Arena 近箱放货请用 [eval_Aerna](../eval_Aerna/README.md)。
 
 4080 上分别运行 HELI EU 仿真服务和 ACT 客户端。
 
@@ -30,7 +32,7 @@ source env_isaaclab/bin/activate
 ```bash
 cd /home/yyh/project/act
 
-./.venv/bin/python infer_from_sim.py --closed-loop \
+./.venv/bin/python -m eval_isaac.infer_from_sim --closed-loop \
   --checkpoint /home/yyh/project/act/output/act_forklift_step1000000.pt \
   --host 127.0.0.1 \
   --port 12355 \
@@ -53,5 +55,5 @@ cd /home/yyh/project/act
 ## 代码分区
 
 - `evaluate_act_closed_loop.py`：ZMQ 协议、模型预测到世界轨迹的转换、闭环 episode、参数与入口，按大模块使用分割线标记。
-- `infer_from_sim.py`：ACT checkpoint 加载、相机图像预处理和单次推理。
+- `infer_from_sim.py`：旧版相机图像预处理和单次推理；权重加载共用 `eval_Aerna/inference.py`。
 - 仿真服务端 `run.py`：并行服务入口与进程生命周期已按大模块标注；并行服务的实际实现仍由既有 `parallel_training/parallel_runtime/application.py` 组合根负责。

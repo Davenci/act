@@ -1,0 +1,10 @@
+{
+  "arena_root": "/disk1/Arena",
+  "output_root": "/disk1/agn_ckps/act_eval_runs/heli_eu/arena_act",
+  "model_host": "127.0.0.1",
+  "model_port": 5557,
+  "checkpoint": "/disk1/agn_ckps/act_eval_runs/heli_eu/act-arena-rgb-split-b256-500k-4gpu-20261218_step_000500000.pt",
+  "checkpoint_step": 500000,
+  "sha256": "00f644fd5c8f04636cb9b78a2adfeeaf35a420b6b0b33c190cdc2f5c04a35734",
+  "device": "cuda:0"
+}

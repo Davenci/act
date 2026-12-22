@@ -12,7 +12,8 @@ import numpy as np
 import torch
 import zmq
 
-from infer_from_sim import DEFAULT_CHECKPOINT, extract_camera_rgb, infer, load_model, request
+from eval_Aerna.inference import load_model
+from eval_isaac.infer_from_sim import default_checkpoint, extract_camera_rgb, infer, request
 
 
 @dataclass(frozen=True)
@@ -203,7 +204,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=12355)
-    parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
+    parser.add_argument("--checkpoint", type=Path, default=default_checkpoint)
     parser.add_argument("--motion-points", type=int, default=2)
     parser.add_argument("--max-translation-m", type=float, default=0.15)
     parser.add_argument("--max-yaw-rad", type=float, default=0.15)
