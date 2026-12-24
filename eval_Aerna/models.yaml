@@ -1,0 +1,12 @@
+container_unload_task:
+  checkpoint: /disk1/checkpoints/act/act-arena-rgb-unload-261219-b256-1m-4gpu-20261222/step_000958000.pt
+  port: 5557
+  temporal_ensemble: true
+staging_load_task:
+  checkpoint: /disk1/checkpoints/act/rgb-staging-load/step_000628000.pt
+  port: 5558
+  temporal_ensemble: false
+container_load_exit_task:
+  checkpoint: /disk1/checkpoints/act/act-arena-rgb-load-exit-261219-b256-1m-4gpu-20261222/step_000946000.pt
+  port: 5559
+  temporal_ensemble: false

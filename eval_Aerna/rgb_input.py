@@ -1,7 +1,7 @@
 """RGB contract shared by the inference service and the observation recorder."""
 import numpy as np
 
-protocol = 'act.near_slot.rgb480x640.nearest224.v1'
+protocol = 'act.near_slot.rgb480x640.nearest224.odom.v2'
 
 
 def sample_rgb(images):
