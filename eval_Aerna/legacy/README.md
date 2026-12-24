@@ -1,6 +1,8 @@
+> 归档说明：本目录中的 ACT 仿真编排器已由 Arena 通用客户端取代。当前模型服务见上级 `server.py`，仿真客户端位于 `/disk1/Arena/forklift_arena/tools/Arena_forklift_clint`。本目录仅保留旧流程和离线复核工具，不作为当前启动入口。
+
 # 历史 Arena 双端脚本
 
-此目录归档早期标准模式及双线性缩放方案，只用于复查旧实验。当前近箱放货使用[上级目录的双端入口](../README.md)。
+此目录归档早期标准模式及双线性缩放方案，只用于复查旧实验。当前流程见[上级目录](../README.md)：ACT 只运行模型服务，仿真统一由 Arena 通用客户端启动。
 
 关键词：ACT、Arena、ZMQ、放货（container_unload_task）、standard / near_slot、auto_level
 

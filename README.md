@@ -6,7 +6,7 @@
 
 | 用途 | 入口 |
 | --- | --- |
-| Arena 近箱放货 | [模型服务](eval_Aerna/server.py) · [仿真客户端](eval_Aerna/client.py) · [实验配置](eval_Aerna/experiment.json) |
+| Arena 叉车仿真 | [ACT 模型服务](eval_Aerna/server.py) · [模型配置](eval_Aerna/models.yaml) · Arena 通用客户端 `/disk1/Arena/forklift_arena/tools/Arena_forklift_clint/client.py` |
 | 旧版 IsaacLab 批量仿真 | [eval_isaac](eval_isaac/README.md)，旧 100 万步权重和独立仿真服务 |
 | 训练与缓存准备 | [scripts/train](scripts/train/README.md)，提交脚本和缓存构建工具 |
 | 模型和训练入口 | `forklift_model.py`、`train_forklift.py`、`train_forklift_depth.py`；保留现有分布式入口和数据模块路径 |
