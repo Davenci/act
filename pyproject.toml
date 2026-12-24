@@ -24,3 +24,8 @@ dependencies = [
     "torchvision==0.22.1",
     "tqdm>=4.70.1",
 ]
+
+[project.optional-dependencies]
+onnx-export = [
+    "onnx>=1.17",
+]
