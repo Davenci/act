@@ -1,0 +1,42 @@
+arena_root: /disk1/Arena
+output_root: /disk1/agn_ckps/act_eval_runs/heli_eu/arena_act
+model_host: 127.0.0.1
+model_port: 5559
+checkpoint: /disk1/checkpoints/act/act-arena-rgb-load-exit-261219-b256-1m-4gpu-20261222/step_000946000.pt
+device: cuda:0
+num_threads: 3
+idle_timeout: 0
+lerobot_record: true
+simulator_client_root: /home/yyh/project/simulator_client
+explorer_port: 8090
+viz: kit
+collision_mode: observe
+eval_occ: true
+num_envs: 1
+arena_revision: 532aa13c1bf0d0be4abe6f5bd7d81cc4200f6665
+isaaclab_arena_revision: a4af3b14b790392cb1d0e0e71aed5460fcbdfd1c
+isaaclab_revision: e3f7d9ff1f5d7f8280de3ece9000b7117f66bcf4
+isaaclab_arena_root: /disk1/Arena/submodules/IsaacLab-Arena
+usd_dir: /disk1/issc_assets/forklift-arena-db4d0cc.s5eRyN
+run_config: heli_eu_eval.yaml
+timeout_s: 240
+arena_port: 18420
+task_class: ContainerLoadExitTask
+initial_sha256: a7dc05bafecacbfdecb121dc3309486d1d52ef738a984a26f5d1fb278a0345cd
+max_steps: 550
+task: container_load_exit_task
+kind: pickup
+opening_file: /disk1/agn_ckps/act_eval_runs/heli_eu/arena_act/pickup_ep0000.json
+expected_episode: 0
+expected_first_step: 11
+control: mpc
+kit_args:
+- --enable
+- omni.usd.schema.omni_lens_distortion
+
+horizon: 16
+protocol: act.near_slot.rgb480x640.nearest224.odom.v2
+temporal_ensemble:
+  enabled: false
+  window: 4
+  decay: 0.6

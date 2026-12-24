@@ -1,0 +1,22 @@
+{
+  "staging_load_task": {
+    "checkpoint": "/disk1/checkpoints/act/rgb-staging-load/step_000628000.pt",
+    "checkpoint_step": 628000,
+    "sha256": "4dce85cf995f01cf986a2e2b50e11dc388253982b4670fd475e2d0dfec223af6",
+    "model_port": 5558,
+    "arena_port": 18419,
+    "task_class": "StagingLoadTask",
+    "initial_sha256": "44b3536de37369bab88bfcc8e7abf86cea2b6debc537b94810a85fc79f8d723d",
+    "max_steps": 450
+  },
+  "container_load_exit_task": {
+    "checkpoint": "/disk1/checkpoints/act/rgb-container-load-exit/step_000606000.pt",
+    "checkpoint_step": 606000,
+    "sha256": "6e8c94db7f6da6aef83fe96c5f210709cfad3ac7abff5cfc74365f2a5ba51c34",
+    "model_port": 5559,
+    "arena_port": 18420,
+    "task_class": "ContainerLoadExitTask",
+    "initial_sha256": "a7dc05bafecacbfdecb121dc3309486d1d52ef738a984a26f5d1fb278a0345cd",
+    "max_steps": 550
+  }
+}

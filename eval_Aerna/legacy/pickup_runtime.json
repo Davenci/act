@@ -1,0 +1,10 @@
+{
+  "arena_revision": "532aa13c1bf0d0be4abe6f5bd7d81cc4200f6665",
+  "isaaclab_arena_revision": "a4af3b14b790392cb1d0e0e71aed5460fcbdfd1c",
+  "isaaclab_revision": "e3f7d9ff1f5d7f8280de3ece9000b7117f66bcf4",
+  "isaaclab_arena_root": "/disk1/Arena/submodules/IsaacLab-Arena",
+  "usd_dir": "/disk1/issc_assets/forklift-arena-db4d0cc.s5eRyN",
+  "run_config": "heli_eu_eval.yaml",
+  "timeout_s": 240,
+  "device": "cuda:0"
+}

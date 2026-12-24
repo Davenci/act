@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from eval_Aerna.experiment import settings, verify_checkpoint
+from eval_Aerna.model_config import unload, verify_checkpoint
 from eval_Aerna.rgb_input import sample_rgb
 from eval_Aerna.inference import load_model
 
@@ -24,10 +24,10 @@ def verify_reset(entry, profile, ref):
         raise ValueError('Wrong slot or layout seed')
 
 
-def verify_command(row, ref, env_id):
+def verify_command(row, first_control_step, env_id):
     request = row['command']
     expected = dict(episode=0, env_id=env_id, step=row['step'])
-    if row['step'] < ref['first_step'] - 1:
+    if row['step'] < first_control_step:
         if request != expected or row['phase'] != 'settle':
             raise ValueError('Unexpected actuator target during settling')
         return
@@ -43,13 +43,13 @@ def verify_command(row, ref, env_id):
         raise ValueError(f"Unexpected request at {row['slot']} step {row['step']}")
 
 
-def verify_episode(rows, ref, env_id):
+def verify_episode(rows, ref, env_id, first_control_step):
     for step, item in enumerate(rows):
         if item['step'] != step or item['slot'] != ref['slot']:
             raise ValueError('Nonconsecutive frame sequence')
         if step and (item['pose'] != rows[step-1]['next_pose'] or item['fork'] != rows[step-1]['next_fork']):
             raise ValueError('Physical state mismatch between consecutive frames')
-        verify_command(item, ref, env_id)
+        verify_command(item, first_control_step, env_id)
     active = [r for r in rows if r['phase'] == 'act']
     result = dict(steps=len(rows), settling=len(rows) - len(active), model_commands=len(active),
                   trajectories=sum('trajectory' in r['command'] for r in active))
@@ -67,8 +67,6 @@ def verify_episode(rows, ref, env_id):
 def replay(path, rows, device, checkpoint):
     verify_checkpoint(checkpoint)
     bundle, step = load_model(checkpoint, torch.device(device))
-    if step != settings['checkpoint_step']:
-        raise ValueError('Wrong checkpoint step')
     slot = rows[0]['slot']
     images = np.load(path / f'{slot}_rgb224.npy', mmap_mode='r')
     # Batch size one has a nonstandard first stride after camera indexing. Preserve it for CUDA replay.
@@ -102,12 +100,12 @@ def main():
     rows = [json.loads(line) for line in (path / 'steps.jsonl').read_text().splitlines()]
     if (launch['task'], launch['unload_mode'], launch['control']) != ('container_unload_task', 'near_slot', 'mpc'):
         raise ValueError('Unexpected evaluation settings')
-    if summary['arena'] != profile['arena_revision'] or summary['model']['sha256'] != settings['sha256']:
-        raise ValueError('Unexpected simulation or checkpoint')
+    if summary['arena'] != profile['arena_revision'] or summary['model']['task'] != unload:
+        raise ValueError('Unexpected simulation or model task')
     if not rows or len(rows) != episode['steps'] or ref not in profile['openings'] or episode['slot'] != ref['slot']:
         raise ValueError('Incomplete or inconsistent trace')
     verify_reset(alignment[ref['slot']], profile, ref)
-    result = verify_episode(rows, ref, 0)
+    result = verify_episode(rows, ref, 0, ref['first_step'] - 1)
     # Recompute predictions on the saved network inputs and cross-check raw frame samples.
     torch.set_num_threads(3)
     error, samples = replay(path, rows, launch['device'], Path(summary['checkpoint']))

@@ -175,3 +175,8 @@ near_slot_*_20*/
 **/act_inference_benchmark*.json
 **/p0[1-8]_[0-9]*.png
 .simulation.lock
+
+# Local pickup capture references and run directories
+pickup_ep*.json
+staging_load_task_ep*_20*/
+container_load_exit_task_ep*_20*/

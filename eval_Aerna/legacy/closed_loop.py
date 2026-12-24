@@ -6,21 +6,27 @@ import numpy as np
 from PIL import Image
 import zmq
 
-from eval_Aerna.experiment import settings
+from eval_Aerna.legacy.experiment import experiment, unload
 from eval_Aerna.rgb_input import protocol, sample_rgb
-from eval_Aerna.transport import ArenaConnection, ModelClient
+from eval_Aerna.legacy.transport import ArenaConnection, ModelClient
 
 
-def connect_model(host, port):
+def connect_model(host, port, task=unload):
+    config = experiment(task)
     client = ModelClient(host, port, timeout_ms=5000)
     try:
         info = client.info()
         if info.get('protocol') != protocol:
-            raise ValueError('Wrong service: expected near-slot eval_Aerna.server with training RGB sampling')
+            raise ValueError('Wrong service: expected eval_Aerna.server with training RGB sampling')
         if (info['image_size'], info['horizon'], info['output_dim']) != (224, 16, 7):
             raise ValueError('Unexpected ACT input or output shape')
-        if info['checkpoint_step'] != settings['checkpoint_step'] or info['sha256'] != settings['sha256']:
-            raise ValueError('Model step or SHA-256 differs from experiment.json')
+        if info['task'] != task:
+            raise ValueError('Wrong ACT task')
+        expected_step = config.get('checkpoint_step')
+        expected_digest = config.get('sha256')
+        if ((expected_step is not None and info['checkpoint_step'] != expected_step) or
+                (expected_digest and info['sha256'] != expected_digest)):
+            raise ValueError('Model step or SHA-256 does not match this task')
         return client, info
     except zmq.ZMQError as exc:
         client.close()
@@ -30,10 +36,10 @@ def connect_model(host, port):
         raise
 
 
-def choose(row, pred, ref):
+def choose(row, pred, first_control_step):
     # Replay only the recorded settling interval, without actuator targets.
     command = {key: row[key] for key in ('env_id', 'episode', 'step')}
-    if row['step'] < ref['first_step'] - 1:
+    if row['step'] < first_control_step:
         return command
     pose = np.column_stack((pred[:, :2], np.arctan2(pred[:, 2], pred[:, 3])))
     pose[0] = 0.0  # Body-frame trajectory starts at the current vehicle origin.
@@ -104,24 +110,45 @@ def drive(conn, state, model, ref):
     (state.path / 'alignment.json').write_text(json.dumps(state.audit, indent=2))
     rgb = np.lib.format.open_memmap(state.path / f'{slot}_rgb224.npy', mode='w+',
                                     dtype=np.uint8, shape=(state.steps, 224, 224, 3))
+    front = None
+    if getattr(state, 'lerobot_record', False):
+        front = np.lib.format.open_memmap(state.path / f'{slot}_front_rgb.npy', mode='w+',
+                                          dtype=np.uint8, shape=(state.steps, 480, 640, 3))
+    overview = None
+    if 'overview_rgb' in row['cameras']:
+        sample = row['cameras']['overview_rgb']
+        if sample.dtype != np.uint8 or sample.ndim != 3 or sample.shape[2] != 3:
+            raise ValueError('Expected the Arena overview camera in RGB24')
+        overview = np.lib.format.open_memmap(state.path / f'{slot}_overview_rgb.npy', mode='w+',
+                                             dtype=np.uint8, shape=(state.steps, *sample.shape))
     with (state.path / 'steps.jsonl').open('x') as trace:
         for step in range(state.steps):
             if (row['env_id'], row['episode'], row['step']) != (0, 0, step):
                 raise ValueError('Unexpected Arena frame or episode')
             image = row['cameras']['front_rgb']
+            if front is not None:
+                if image.dtype != np.uint8 or image.shape != (480, 640, 3):
+                    raise ValueError('Expected the ACT front camera in RGB24')
+                front[step] = image
             pred, elapsed_ms = model.infer(image)
-            command = choose(row, pred, ref)
+            command = choose(row, pred, state.first_control_step)
             outcome, = conn.exchange('advance', commands=[command])['rows']
             # The sampled input is only for offline verification. Inference receives raw RGB.
             rgb[step] = sample_rgb(image[None])[0]
+            if overview is not None:
+                overview[step] = row['cameras']['overview_rgb']
             item = record(row, outcome, pred, ref)
             item['inference_ms'] = elapsed_ms
             item['command'] = command
-            item['phase'] = 'settle' if step < ref['first_step'] - 1 else 'act'
+            item['phase'] = 'settle' if step < state.first_control_step else 'act'
             trace.write(json.dumps(item, allow_nan=False) + '\n')
             trace.flush()
-            if log_frame(state, row, item, ref):
+            if state.log_frame(state, row, item, ref):
                 rgb.flush()
+                if front is not None:
+                    front.flush()
+                if overview is not None:
+                    overview.flush()
                 conn.exchange('retire', env_ids=[0])
                 return
             row = outcome
@@ -151,14 +178,16 @@ def run(output):
     # Confirm that Kit reached the expected episode and the same server is still running.
     launch = json.loads((output / 'launch.json').read_text())
     runtime = json.loads((output / 'arena_runtime.json').read_text())
-    state = SimpleNamespace(path=output, steps=launch['steps'], results=[], audit={},
-                            mode=launch['collision_mode'], contact_steps=0, first_contact=None)
+    state = SimpleNamespace(path=output, steps=launch['steps'], results=[], audit={}, log_frame=log_frame,
+                            mode=launch['collision_mode'], contact_steps=0, first_contact=None,
+                            lerobot_record=launch['lerobot_record'])
     ref, = json.loads((output / 'openings.json').read_text())
+    state.first_control_step = ref['first_step'] - 1
     conn = ArenaConnection(launch['port'])
     try:
         if conn.exchange('describe')['num_envs'] != 1:
             raise ValueError('Expected one Arena environment')
-        model, info = connect_model(launch['model_host'], launch['model_port'])
+        model, info = connect_model(launch['model_host'], launch['model_port'], launch['task'])
         try:
             if info['instance'] != launch['model']['instance']:
                 raise RuntimeError('Model server changed during Arena startup')

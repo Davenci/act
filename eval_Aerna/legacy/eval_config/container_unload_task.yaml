@@ -1,0 +1,159 @@
+arena_root: /disk1/Arena
+output_root: /disk1/agn_ckps/act_eval_runs/heli_eu/arena_act
+model_host: 127.0.0.1
+model_port: 5557
+checkpoint: /disk1/checkpoints/act/act-arena-rgb-unload-261219-b256-1m-4gpu-20261222/step_000958000.pt
+num_threads: 3
+idle_timeout: 0
+lerobot_record: true
+simulator_client_root: /home/yyh/project/simulator_client
+explorer_port: 8090
+viz: kit
+eval_occ: true
+kind: unload
+arena_port: 18409
+slot: p05
+arena_profile:
+  arena_revision: 532aa13c1bf0d0be4abe6f5bd7d81cc4200f6665
+  isaaclab_arena_revision: a4af3b14b790392cb1d0e0e71aed5460fcbdfd1c
+  isaaclab_revision: e3f7d9ff1f5d7f8280de3ece9000b7117f66bcf4
+  isaaclab_arena_root: /disk1/Arena/submodules/IsaacLab-Arena
+  usd_dir: /disk1/issc_assets/forklift-arena-db4d0cc.s5eRyN
+  run_config: heli_eu_eval.yaml
+  task: container_unload_task
+  unload_mode: near_slot
+  control: mpc
+  num_envs: 1
+  seed: 41
+  control_hz: 10
+  fork_delay: 0
+  device: cuda:0
+  max_steps: 700
+  collision_mode: observe
+  port: 18409
+  timeout_s: 240
+  camera_sha256: 917bc72c8d2740367f49ce460ccb3c70107bac7641662093e493a7a1caa0c5b8
+  config_sha256:
+    run: 042faacb415ee65403ac6cd669402efef735bd914f6efa190c5ee9ef1d279687
+    vehicle: f5deab2bf8adc3fe55f3a29c31d19a9c83bdd07f9cd8cc1c654087ef62a422c4
+    scene: bf5fc7e38ae8861010c5dee819ee3cecf5475d82a549d05635c4a531c9c914f1
+    simulation: 31b53625418216ea4fceb191615b310738b5624e30919f673dbdfa3528bc936f
+  openings:
+  - slot: p05
+    episode: 94
+    seed: 5253702178871777
+    container: 1
+    occupied:
+    - p07
+    - p08
+    cargo: carton_p_60X40X50cm_2X2X3.usd
+    destination:
+    - -3.7179449991798394
+    - 1.7814492080211166
+    - 0.2299583040200885
+    - 0.0
+    root:
+    - 0.2354106903076172
+    - 1.6370887756347656
+    - 0.20764422416687012
+    fork:
+    - -0.0872664600610733
+    - 0.3499999940395355
+    - 0.0
+    first_step: 2
+    pose:
+    - 0.2391815185546875
+    - 0.42107582092285156
+    - 5.936622619629e-05
+  - slot: p06
+    episode: 56
+    seed: 8834128604101051
+    container: 1
+    occupied:
+    - p05
+    - p07
+    - p08
+    cargo: carton_p_60X40X50cm_2X2X3.usd
+    destination:
+    - -3.7179449991798394
+    - 0.6505425069331646
+    - 0.22024337909103292
+    - 0.0
+    root:
+    - 0.228424072265625
+    - 0.7828521728515625
+    - 0.199754536151886
+    fork:
+    - -0.0872664600610733
+    - 0.3499999940395355
+    - 0.0
+    first_step: 2
+    pose:
+    - 0.2320709228515625
+    - -0.4332122802734375
+    - -7.009506225585e-05
+  - slot: p07
+    episode: 46
+    seed: 4552566760654712
+    container: 0
+    occupied: []
+    cargo: carton__60X40X50cm_2X2X3.usd
+    destination:
+    - -5.1705243903541565
+    - 7.913449208021117
+    - 0.21301254045425388
+    - 0.0
+    root:
+    - -1.370697021484375
+    - 7.760829925537109
+    - 0.21493563055992126
+    fork:
+    - 0.00019262473506387323
+    - 0.3499999940395355
+    - 0.0
+    first_step: 11
+    pose:
+    - -1.3681488037109375
+    - 0.41283226013183594
+    - -9.5367431640625e-07
+  - slot: p08
+    episode: 45
+    seed: 2816614063889157
+    container: 1
+    occupied:
+    - p07
+    cargo: carton_p_60X40X50cm_2X2X3.usd
+    destination:
+    - -5.1705243903541565
+    - 0.6505425069331646
+    - 0.20102612479996074
+    - 0.0
+    root:
+    - -1.3259124755859375
+    - 0.7953338623046875
+    - 0.20294907689094543
+    fork:
+    - 0.00019261374836787581
+    - 0.3499999940395355
+    - 0.0
+    first_step: 11
+    pose:
+    - -1.3232574462890625
+    - -0.4207000732421875
+    - -2.598762512207e-05
+task: container_unload_task
+device: cuda:0
+collision_mode: observe
+max_steps: 700
+timeout_s: 240
+unload_mode: near_slot
+control: mpc
+num_envs: 1
+seed: 41
+
+horizon: 16
+protocol: act.near_slot.rgb480x640.nearest224.odom.v2
+temporal_ensemble:
+  enabled: true
+  window: 4
+  decay: 1
